@@ -125,3 +125,14 @@ export async function exceededDailyLimit(env: Env, table: string, creatorColumn:
 }
 
 export const DAILY_LIMIT_MESSAGE = "Você atingiu o limite de publicações de hoje. Tente de novo amanhã.";
+
+// Link de prova (sumula): so http(s); o resto vira null.
+export function httpUrl(value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url = new URL(value.trim().slice(0, 500));
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}

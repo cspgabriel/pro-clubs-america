@@ -1,5 +1,6 @@
 import { apiError, assertSameOrigin, verifyFirebaseRequest, type FunctionContext } from "../../_lib/billing";
 import { ensureProfile, supabaseRest } from "../../_lib/supabase";
+import { BLOCKED_TEXT_MESSAGE, hasBlockedTerm } from "../../_lib/moderation";
 
 interface ShowcaseRow {
   profile_id: string;
@@ -60,6 +61,7 @@ export const onRequestPatch = async (context: FunctionContext) => {
     const body = await context.request.json() as { overall?: unknown; positions?: unknown; archetypes?: unknown; photoUrls?: unknown; youtubeUrls?: unknown };
     const overallNumber = body.overall === null || body.overall === "" ? null : Number(body.overall);
     if (overallNumber !== null && (!Number.isInteger(overallNumber) || overallNumber < 1 || overallNumber > 99)) return apiError("OVR deve estar entre 1 e 99.", 400);
+    if (hasBlockedTerm(...textList(body.positions, 4), ...textList(body.archetypes, 5))) return apiError(BLOCKED_TEXT_MESSAGE);
     const base = `${context.env.SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/profile-showcase/${profile.id}/`;
     const photoUrls = textList(body.photoUrls, MAX_PHOTOS).filter((url) => url.startsWith(base));
     const youtubeUrls = textList(body.youtubeUrls, MAX_VIDEOS).map(youtubeUrl).filter((url): url is string => Boolean(url));

@@ -12,6 +12,7 @@ import {
   type TournamentFormat,
 } from "../../../_lib/tournaments";
 import { serializeTournament, TOURNAMENT_COLUMNS, type TournamentRow } from "../tournaments";
+import { BLOCKED_TEXT_MESSAGE, hasBlockedTerm, httpUrl } from "../../../_lib/moderation";
 
 type TournamentContext = FunctionContext & { params: { id: string } };
 
@@ -447,6 +448,7 @@ export const onRequestPost = async (context: TournamentContext) => {
       const home = score(body.homeScore);
       const away = score(body.awayScore);
       if (home === null || away === null) return apiError("Informe o placar dos dois clubes (0 a 99).");
+      if (hasBlockedTerm(body.note)) return apiError(BLOCKED_TEXT_MESSAGE);
 
       const result = await supabaseRest<Array<Record<string, unknown>>>(
         context.env,
@@ -460,7 +462,7 @@ export const onRequestPost = async (context: TournamentContext) => {
             p_away_score: away,
             p_home_penalties: score(body.homePenalties),
             p_away_penalties: score(body.awayPenalties),
-            p_evidence_url: typeof body.evidenceUrl === "string" ? body.evidenceUrl.trim().slice(0, 500) : null,
+            p_evidence_url: httpUrl(body.evidenceUrl),
             p_note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : null,
           }),
         },
@@ -525,6 +527,7 @@ export const onRequestPatch = async (context: TournamentContext) => {
       if (home === null || away === null) return apiError("Informe o placar dos dois clubes (0 a 99).");
       const note = typeof body.note === "string" ? body.note.trim() : "";
       if (note.length < 5) return apiError("Escreva a justificativa da decisão (mínimo 5 caracteres).");
+      if (hasBlockedTerm(note)) return apiError(BLOCKED_TEXT_MESSAGE);
 
       const result = await supabaseRest<Array<Record<string, unknown>>>(context.env, "rpc/resolve_tournament_match", {
         method: "POST",

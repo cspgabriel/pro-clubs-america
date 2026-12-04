@@ -2,6 +2,7 @@ import { apiError, assertSameOrigin, verifyFirebaseRequest, type BillingEnv, typ
 import { ensureProfile, findClubById, findClubByPublicRouteId, publicRouteId, supabaseRest, type SupabaseProfile } from "../../_lib/supabase";
 import { countries, locales } from "../../../src/lib/i18n";
 import { nicknamePattern, normalizeNickname, normalizePhone, validPhone, playerDevices, playerPositions } from "../../../src/lib/player-identity";
+import { BLOCKED_TEXT_MESSAGE, hasBlockedTerm } from "../../_lib/moderation";
 
 interface ClaimRow { id: string; status: string; club_id: string; created_at: string }
 
@@ -74,6 +75,7 @@ export const onRequestPatch = async (context: FunctionContext) => {
       country_slug: country.slug, country_code: country.code, locale: locale.id,
     };
     const identityError = (error: string) => Response.json({ error, step: 1 }, { status: 400 });
+    if (hasBlockedTerm(body.nickname, body.displayName)) return identityError(BLOCKED_TEXT_MESSAGE);
     if (body.nickname !== undefined || (body.completeOnboarding && !profile.nickname)) {
       if (typeof body.nickname !== "string" || !nicknamePattern.test(normalizeNickname(body.nickname))) return identityError("Escolha um nick de 3 a 24 letras, números ou hífen, começando e terminando com letra ou número.");
       updates.nickname = normalizeNickname(body.nickname);

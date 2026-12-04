@@ -1,6 +1,7 @@
 import { apiError, assertSameOrigin, verifyFirebaseRequest, type FunctionContext } from "../../../../_lib/billing";
 import { ensureProfile, findClubById, supabaseRest } from "../../../../_lib/supabase";
 import { sendPushToProfiles } from "../../../../_lib/push";
+import { BLOCKED_TEXT_MESSAGE, FLAGGED_PROFILE_MESSAGE, hasBlockedTerm, isProfileFlagged } from "../../../../_lib/moderation";
 
 interface ListingRow { id: string; creator_id: string; is_active: boolean; }
 type ApplicationStatus = "pending" | "accepted" | "rejected";
@@ -23,6 +24,8 @@ export const onRequestPost = async (context: FunctionContext) => {
     if (!listing.is_active) return apiError("Esta oportunidade foi encerrada.", 409);
     if (listing.creator_id === profile.id) return apiError("Você não pode se candidatar ao próprio anúncio.", 409);
     const body = await context.request.json().catch(() => ({})) as { message?: string; contact?: string };
+    if (hasBlockedTerm(body.message, body.contact)) return apiError(BLOCKED_TEXT_MESSAGE);
+    if (await isProfileFlagged(context.env, profile.id)) return apiError(FLAGGED_PROFILE_MESSAGE, 403);
     const rows = await supabaseRest<ApplicationRow[]>(context.env, "market_applications?on_conflict=listing_id,applicant_profile_id", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify({ listing_id: listing.id, applicant_profile_id: profile.id, message: String(body.message || "Tenho interesse nesta oportunidade.").slice(0, 500), contact: String(body.contact || profile.email).slice(0, 240), status: "pending", updated_at: new Date().toISOString() }) });
     if (!rows.length) {
       const existing = (await supabaseRest<ApplicationRow[]>(context.env, `market_applications?listing_id=eq.${encodeURIComponent(listing.id)}&applicant_profile_id=eq.${encodeURIComponent(profile.id)}&select=id,status&limit=1`))[0];
