@@ -19,7 +19,7 @@ const STEPS = [
   },
   {
     title: "Vincule o seu clube",
-    text: "Dono ou capitão vincula o clube pelo link público do clube no jogo. A aprovação é automática: não precisa esperar ninguém liberar.",
+    text: "Dono ou capitão pode vincular o clube pelo link público no jogo. Se você está sem time, pode concluir seu cadastro e procurar uma vaga no mercado.",
     href: "/cadastro",
     cta: "Cadastrar clube",
   },
@@ -37,7 +37,7 @@ const STEPS = [
   },
   {
     title: "Crie ou entre em campeonatos",
-    text: "Qualquer conta abre um campeonato, que já nasce com inscrições abertas. Cada lado envia a súmula: quando as duas batem, o resultado vale.",
+    text: "Qualquer conta abre um campeonato, que já nasce com inscrições abertas. Cada lado envia a súmula. Quando as duas batem, o resultado é confirmado. Se houver divergência, quem organiza o campeonato decide.",
     href: "/campeonatos",
     cta: "Ver campeonatos",
   },
@@ -45,7 +45,7 @@ const STEPS = [
 
 export default function HowItWorksPage() {
   return <main className="app-shell legal-page">
-    <header className="legal-hero"><Sparkles /><small>PRO CLUBS AMERICA · GRÁTIS PARA JOGADORES E CLUBES</small><h1>Tudo pela comunidade, <em>sem ADM</em></h1><p>Aqui você não precisa pedir para ninguém liberar nada. Cada membro faz o próprio cadastro, monta o time, marca jogo e organiza campeonato.</p></header>
+    <header className="legal-hero"><Sparkles /><small>PRO CLUBS AMERICA · GRÁTIS PARA JOGADORES E CLUBES</small><h1>Tudo pela comunidade, <em>sem ADM</em></h1><p>Crie seu perfil, participe do mercado, combine amistosos e organize campeonatos pelo portal.</p></header>
     <article className="legal-content">
       {STEPS.map((step, index) => <section key={step.href}><h2>{index + 1}. {step.title}</h2><p>{step.text}</p><p><Link href={step.href}>{step.cta} →</Link></p></section>)}
       <section><h2>6. Segurança na sua mão</h2><p>Encontrou alguém agindo mal? Bloqueie ou denuncie pelo perfil da pessoa. Quer sair? Peça a exclusão da conta em <Link href="/conta">Minha conta</Link>. Leia os <Link href="/termos">Termos</Link> e a <Link href="/privacidade">Privacidade</Link>.</p></section>
