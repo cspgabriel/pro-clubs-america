@@ -1,5 +1,6 @@
 import { apiError, assertSameOrigin, verifyFirebaseRequest, type FunctionContext } from "../../_lib/billing";
 import { ensureProfile, findClubById, supabaseRest } from "../../_lib/supabase";
+import { BLOCKED_TEXT_MESSAGE, DAILY_LIMIT_MESSAGE, FLAGGED_PROFILE_MESSAGE, exceededDailyLimit, flaggedProfileIds, hasBlockedTerm, isProfileFlagged } from "../../_lib/moderation";
 
 interface MarketRow {
   id: string; creator_id: string; listing_type: "club_seeking_player" | "player_seeking_club"; title: string | null; owner_name: string | null; position_needed: string; min_ovr: number | null; platform: string | null; availability: string | null; contact: string | null; created_at: string;
@@ -15,7 +16,11 @@ export const onRequestGet = async ({ request, env }: FunctionContext) => {
       const identity = await verifyFirebaseRequest(request, env);
       viewerProfileId = (await ensureProfile(env, identity, identity.name)).id;
     }
-    const rows = await supabaseRest<MarketRow[]>(env, "market_listings?is_active=eq.true&order=created_at.desc&limit=100");
+    const [allRows, flagged] = await Promise.all([
+      supabaseRest<MarketRow[]>(env, "market_listings?is_active=eq.true&order=created_at.desc&limit=100"),
+      flaggedProfileIds(env),
+    ]);
+    const rows = allRows.filter((row) => !flagged.has(row.creator_id) || row.creator_id === viewerProfileId);
     const listingFilter = `listing_id=in.(${rows.map((row) => row.id).join(",")})`;
     const [applications, ownApplications] = rows.length ? await Promise.all([
       supabaseRest<Pick<ApplicationRow, "listing_id">[]>(env, `market_applications?select=listing_id&${listingFilter}`),
@@ -39,6 +44,9 @@ export const onRequestPost = async ({ request, env }: FunctionContext) => {
     if (isClubVacancy && (!accountClub || !["owner", "captain", "admin"].includes(profile.role))) return apiError("Vincule seu próprio clube e entre como dono ou capitão para anunciar uma vaga.", 403);
     const position = String(body.position || "").trim().slice(0, 40);
     if (!position) return apiError("Informe a posição.");
+    if (hasBlockedTerm(body.title, body.owner, body.position, body.availability, body.contact)) return apiError(BLOCKED_TEXT_MESSAGE);
+    if (await isProfileFlagged(env, profile.id)) return apiError(FLAGGED_PROFILE_MESSAGE, 403);
+    if (await exceededDailyLimit(env, "market_listings", "creator_id", profile.id, 5)) return apiError(DAILY_LIMIT_MESSAGE, 429);
     const rows = await supabaseRest<MarketRow[]>(env, "market_listings", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ creator_id: profile.id, club_id: isClubVacancy ? accountClub!.id : profile.club_id, listing_type: isClubVacancy ? "club_seeking_player" : "player_seeking_club", title: String(body.title || "Oportunidade").slice(0, 160), owner_name: isClubVacancy ? accountClub!.name : String(profile.full_name || body.owner || "Jogador").slice(0, 120), position_needed: position, min_ovr: Number(body.minimumOvr) || 0, platform: isClubVacancy ? accountClub!.platform : String(body.platform || "common-gen5").slice(0, 30), availability: String(body.availability || "A combinar").slice(0, 160), contact: String(body.contact || "").slice(0, 240), country_code: "BR", description: String(body.title || "").slice(0, 500), is_active: true, updated_at: new Date().toISOString() }) });
     return Response.json(payload(rows[0], profile.id), { status: 201 });
   } catch (error) {

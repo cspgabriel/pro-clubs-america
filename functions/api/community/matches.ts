@@ -2,10 +2,16 @@ import { apiError, assertSameOrigin, verifyFirebaseRequest, type FunctionContext
 import { matchPayload, resolveClubRoute, type MatchRow } from "../../_lib/community";
 import { ensureProfile, findClubById, supabaseRest } from "../../_lib/supabase";
 import { sendPushToProfiles } from "../../_lib/push";
+import { BLOCKED_TEXT_MESSAGE, DAILY_LIMIT_MESSAGE, FLAGGED_PROFILE_MESSAGE, exceededDailyLimit, flaggedProfileIds, hasBlockedTerm, isProfileFlagged } from "../../_lib/moderation";
 
 export const onRequestGet = async ({ env }: FunctionContext) => {
   try {
-    const rows = await supabaseRest<MatchRow[]>(env, "matches?match_type=eq.Friendly&order=created_at.desc&limit=100");
+    const [allRows, flagged] = await Promise.all([
+      supabaseRest<MatchRow[]>(env, "matches?match_type=eq.Friendly&order=created_at.desc&limit=100"),
+      flaggedProfileIds(env),
+    ]);
+    // Desafio aberto de conta denunciada some; partida ja aceita continua.
+    const rows = allRows.filter((row) => !(row.status === "open_challenge" && row.creator_profile_id && flagged.has(row.creator_profile_id)));
     return Response.json(await Promise.all(rows.map((row) => matchPayload(env, row))), { headers: { "cache-control": "no-store" } });
   } catch {
     return apiError("Não foi possível carregar as partidas.", 500);
@@ -26,6 +32,9 @@ export const onRequestPost = async ({ request, env, waitUntil }: FunctionContext
     if (requestedHost && requestedHost.id !== home.id && !["owner", "captain", "admin"].includes(profile.role)) {
       return apiError("Você só pode criar desafios em nome do seu clube vinculado.", 403);
     }
+    if (hasBlockedTerm(body.region)) return apiError(BLOCKED_TEXT_MESSAGE);
+    if (await isProfileFlagged(env, profile.id)) return apiError(FLAGGED_PROFILE_MESSAGE, 403);
+    if (await exceededDailyLimit(env, "matches", "creator_profile_id", profile.id, 10)) return apiError(DAILY_LIMIT_MESSAGE, 429);
     const mode = body.mode === "invite" ? "invite" : "open";
     const invited = mode === "invite" ? await resolveClubRoute(env, String(body.invitedClubId || "")) : null;
     if (mode === "invite" && !invited) return apiError("Clube convidado inválido.");

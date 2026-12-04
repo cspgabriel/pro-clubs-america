@@ -1,6 +1,7 @@
 import { apiError, assertSameOrigin, verifyFirebaseRequest, type FunctionContext } from "../../_lib/billing";
 import { ensureProfile, findClubById, supabaseRest, type SupabaseProfile } from "../../_lib/supabase";
 import { slugify, validateFormat, type TournamentFormatKind } from "../../_lib/tournaments";
+import { BLOCKED_TEXT_MESSAGE, FLAGGED_PROFILE_MESSAGE, UNTRUSTED_IMAGE_MESSAGE, hasBlockedTerm, isProfileFlagged, trustedImageUrl } from "../../_lib/moderation";
 
 export interface TournamentRow {
   id: string;
@@ -208,6 +209,11 @@ export const onRequestPost = async (context: FunctionContext) => {
     // Unico campo obrigatorio. Todo o resto tem um padrao que funciona.
     const name = clampText(body.name, 40);
     if (!name || name.length < 2) return apiError("Dê um nome ao campeonato (2 a 40 caracteres).");
+    if (hasBlockedTerm(body.name, body.summary, body.rules)) return apiError(BLOCKED_TEXT_MESSAGE);
+    const bannerUrl = trustedImageUrl(body.bannerUrl);
+    const crestUrl = trustedImageUrl(body.crestUrl);
+    if (bannerUrl === null || crestUrl === null) return apiError(UNTRUSTED_IMAGE_MESSAGE);
+    if (await isProfileFlagged(context.env, profile.id)) return apiError(FLAGGED_PROFILE_MESSAGE, 403);
 
     const kind = (
       typeof body.formatKind === "string" && ["groups_knockout", "knockout", "league"].includes(body.formatKind)
@@ -281,8 +287,8 @@ export const onRequestPost = async (context: FunctionContext) => {
         name,
         summary: clampText(body.summary, 240),
         rules: clampText(body.rules, 8000),
-        banner_url: clampText(body.bannerUrl, 500),
-        crest_url: clampText(body.crestUrl, 500),
+        banner_url: bannerUrl ?? null,
+        crest_url: crestUrl ?? null,
         platform,
         country_code: clampText(body.countryCode, 5) ?? "BR",
         format_kind: kind,
