@@ -1,3 +1,3 @@
 import { PlansPage } from "@/components/plans-page";
-export const metadata = { title: "Planos | Pro Clubs America" };
+export const metadata = { title: "Planos" };
 export default function Page() { return <PlansPage />; }

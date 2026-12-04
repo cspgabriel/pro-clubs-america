@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidade | Pro Clubs America",
+  title: "Política de Privacidade",
   description: "Como o Pro Clubs America trata os dados da comunidade de clubes e jogadores.",
 };
 

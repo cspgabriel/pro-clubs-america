@@ -7,6 +7,8 @@ export const dynamic = "force-static";
 const STATIC_ROUTES: Array<{ path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }> = [
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/como-funciona", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/criar-conta", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/campeonatos", priority: 0.8, changeFrequency: "daily" },
   { path: "/clubes", priority: 0.9, changeFrequency: "daily" },
   { path: "/jogadores", priority: 0.9, changeFrequency: "daily" },
   { path: "/rankings/times", priority: 0.8, changeFrequency: "daily" },

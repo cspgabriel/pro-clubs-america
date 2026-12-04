@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { TournamentRoute } from "@/components/tournament-route";
 
 export const metadata: Metadata = {
-  title: "Campeonato | Pro Clubs America",
+  title: "Campeonato",
   description: "Tabela, chave e resultados do campeonato da comunidade Pro Clubs America.",
 };
 

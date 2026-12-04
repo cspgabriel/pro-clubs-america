@@ -6,7 +6,7 @@ export function generateStaticParams() { return rankingMetrics.map((metric) => (
 export async function generateMetadata({ params }: { params: Promise<{ metric: string }> }) {
   const { metric } = await params;
   const titles: Record<string, string> = { artilharia: "Artilharia", assistencias: "Assistências", desarmes: "Tackles", aproveitamento: "Win rate" };
-  return { title: `${titles[metric] ?? "Rankings"} | Clubs Brasil` };
+  return { title: titles[metric] ?? "Rankings" };
 }
 
 export default async function RankingRoute({ params }: { params: Promise<{ metric: string }> }) {

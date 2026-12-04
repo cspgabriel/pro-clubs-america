@@ -185,7 +185,7 @@ export function TournamentsPage() {
         <div className={styles.page}>
           <section className={styles.hero}>
             <div>
-              <small>COMPETIÇÕES OFICIAIS</small>
+              <small>COMPETIÇÕES DA COMUNIDADE</small>
               <h1>Campeonatos da comunidade</h1>
               <p>
                 Edições com fase de grupos, mata-mata e pontos corridos. Inscreva seu clube, acompanhe a tabela e lance

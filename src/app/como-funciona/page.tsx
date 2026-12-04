@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck, Sparkles } from "lucide-react";
-import { canonical } from "@/lib/seo";
+import { sharePage } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Como funciona | Pro Clubs America",
+export const metadata: Metadata = sharePage({
+  title: "Como funciona",
   description:
     "Ache clube, jogador e adversário, marque amistoso e crie campeonato de Clubs sozinho, sem depender de ADM. Grátis para jogadores e clubes.",
-  alternates: { canonical: canonical("/como-funciona") },
-};
+  path: "/como-funciona",
+  image: "como-funciona",
+});
 
 const STEPS = [
   {

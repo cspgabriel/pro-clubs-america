@@ -21,8 +21,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Pro Clubs America", statusBarStyle: "black-translucent" },
   applicationName: "Pro Clubs America",
   category: "sports",
-  openGraph: { type: "website", locale: "pt_BR", siteName: "Pro Clubs America", title: "Pro Clubs America | Comunidade de Pro Clubs", description: "Clubes, jogadores, mercado e amistosos para a comunidade latino-americana de Pro Clubs.", images: [{ url: "/brand/pro-clubs-america-512.png", width: 512, height: 512, alt: "Pro Clubs America" }] },
-  twitter: { card: "summary", title: "Pro Clubs America", description: "Clubes, jogadores, mercado e amistosos para Pro Clubs.", images: ["/brand/pro-clubs-america-512.png"] },
+  openGraph: { type: "website", locale: "pt_BR", siteName: "Pro Clubs America", title: "Pro Clubs America | Comunidade de Pro Clubs", description: "Ache clube, jogador e adversário, marque amistoso e crie campeonato de Clubs sem depender de ADM. Cadastro grátis.", images: [{ url: "/brand/og/og-home.jpg", width: 1200, height: 630, alt: "Pro Clubs America: ache clube, jogador e adversário sem depender de ADM" }] },
+  twitter: { card: "summary_large_image", title: "Pro Clubs America", description: "Mercado, amistosos e campeonatos de Clubs sem depender de ADM. Cadastro grátis.", images: ["/brand/og/og-home.jpg"] },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

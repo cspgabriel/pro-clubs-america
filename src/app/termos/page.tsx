@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Scale, ShieldAlert } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Termos da Comunidade | Pro Clubs America",
+  title: "Termos da Comunidade",
   description: "Regras de uso da comunidade Pro Clubs America.",
 };
 

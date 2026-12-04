@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AdminDashboard from "@/components/admin-dashboard";
 
 export const metadata: Metadata = {
-  title: "Painel interno | Pro Clubs America",
+  title: "Painel interno",
   description: "Painel administrativo interno.",
   robots: { index: false, follow: false },
 };

@@ -5,7 +5,7 @@ import { buildDashboard } from "@/lib/stats";
 import { publicClubs, publicPlayers } from "@/lib/public-data";
 import type { ClubDataset } from "@/types/domain";
 
-export const metadata = { title: "Buscar | Clubs Brasil" };
+export const metadata = { title: "Buscar" };
 export default function BuscarPage() {
   const localPlayers = buildDashboard(clubData as ClubDataset).rankings.length;
   const extraClubs = catalogClubs.filter((club) => !publicClubs.some((item) => item.id === club.id)).length;

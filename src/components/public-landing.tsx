@@ -31,7 +31,7 @@ export function PublicLanding({ clubs, players, clubCount, playerCount }: { club
       <article><strong>{clubCount.toLocaleString("pt-BR")}</strong><span>clubes indexados</span></article>
       <article><strong>{playerCount.toLocaleString("pt-BR")}</strong><span>jogadores na base</span></article>
       <article><strong>12</strong><span>países sul-americanos</span></article>
-      <article><strong>EAFC 26</strong><span>common-gen5 e gen4</span></article>
+      <article><strong>EA FC 27</strong><span>common-gen5 e gen4</span></article>
     </section>
 
     <section className="landing-section landing-resources" id="recursos">
