@@ -4,11 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, Clock3, Goal, LockKeyhole, MapPin, Radio, Search, ShieldCheck, Swords, Trophy, UserCheck, Users } from "lucide-react";
-import type { CommunityMatchClub } from "@/lib/friendlies-data";
+import { communityClubToMatchClub, type CommunityMatchClub } from "@/lib/friendlies-data";
 import { type ChallengeMode, type FriendlyRequest } from "@/lib/friendlies";
 import { observeAuth, type AuthUserSnapshot } from "@/lib/auth-client";
 import { PushPrompt } from "./push-prompt";
-import { acceptFriendly, createFriendly, getCommunityProfile, markFriendlyPlayed, watchFriendlies, watchOfficialMatches, type CommunityProfile } from "@/lib/community-service";
+import { acceptFriendly, createFriendly, getCommunityProfile, listCommunityMembers, markFriendlyPlayed, watchFriendlies, watchOfficialMatches, type CommunityProfile } from "@/lib/community-service";
 import { MobileNav } from "./mobile-nav";
 import { PlatformHeader } from "./platform-header";
 import { ActionForm } from "./action-form";
@@ -30,7 +30,10 @@ function clubInitials(name: string) { return name.split(/\s+/).slice(0, 2).map((
 function formatValue(value: number | null, suffix = "") { return value == null ? "—" : `${value.toLocaleString("pt-BR")}${suffix}`; }
 
 export function FriendliesBoard({ matches, communityClubs, initialChallengeTarget = null, view = "all" }: { matches: PublicMatch[]; communityClubs: CommunityMatchClub[]; initialChallengeTarget?: { id: string; name: string } | null; view?: "all" | "history" | "friendlies" }) {
-  const registeredClubs = communityClubs;
+  // Clubes cadastrados na comunidade (o retrato estatico do EA FC 26 saiu do site).
+  const [loadedClubs, setLoadedClubs] = useState<CommunityMatchClub[]>([]);
+  useEffect(() => { listCommunityMembers().then((directory) => setLoadedClubs(directory.clubs.map(communityClubToMatchClub))).catch(() => undefined); }, []);
+  const registeredClubs = useMemo(() => [...communityClubs, ...loadedClubs].filter((club, index, all) => all.findIndex((item) => item.id === club.id) === index), [communityClubs, loadedClubs]);
   const [requests, setRequests] = useState<FriendlyRequest[]>([]);
   const [officialMatches, setOfficialMatches] = useState<PublicMatch[]>(matches);
   const [authUser, setAuthUser] = useState<AuthUserSnapshot | null>(null);
@@ -50,8 +53,8 @@ export function FriendliesBoard({ matches, communityClubs, initialChallengeTarge
 
   // Adversarios sugeridos: o mural nunca aparece vazio.
   const suggestedOpponents = useMemo(
-    () => communityClubs.filter((club) => club.id !== profile?.clubId).slice(0, 6),
-    [communityClubs, profile?.clubId],
+    () => registeredClubs.filter((club) => club.id !== profile?.clubId).slice(0, 6),
+    [registeredClubs, profile?.clubId],
   );
   const visibleMatches = useMemo(() => officialMatches.filter((match) => matchMode === "all" || match.mode === matchMode), [officialMatches, matchMode]);
   const activeClub = !activeClubId

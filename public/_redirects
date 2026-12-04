@@ -2,5 +2,16 @@
 # arquivos estaticos no Cloudflare Pages. As rotas /club/* e /jogador/* tinham
 # esse rewrite e por isso TODA pagina de clube e de jogador servia o shell
 # generico — title, canonical e JSON-LD unicos nunca chegavam ao Google.
-# Essas rotas sao pre-geradas por generateStaticParams; nao reintroduza o splat.
+# (Essas rotas sairam do ar em 04/12/2026; ver redirects 301 abaixo.)
 /partida/* /partida/ 200
+
+# Paginas de estatistica do EA FC 26 (clubes, jogadores e rankings) sairam do ar
+# em 04/12/2026. Links antigos e do Google vao para a comunidade.
+/jogadores /clubes/ 301
+/jogadores/ /clubes/ 301
+/jogador /clubes/ 301
+/jogador/* /clubes/ 301
+/club /clubes/ 301
+/club/* /clubes/ 301
+/rankings /clubes/ 301
+/rankings/* /clubes/ 301

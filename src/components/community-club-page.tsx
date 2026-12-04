@@ -141,13 +141,11 @@ export function CommunityClubPage() {
         </div> : <p className="community-club-ea-pending">A EA ainda não publicou estatísticas de elenco para este clube.</p>}
         <footer>
           <a href={ea.sourceUrl} target="_blank" rel="noreferrer noopener">Ver na fonte pública da EA <ArrowRight /></a>
-          <Link href={`/club?id=${encodeURIComponent(club.id)}`}>Histórico completo e rankings do elenco <ArrowRight /></Link>
         </footer>
       </section>}
 
       <section className="community-club-roster">
         <ClubInvitations mode="club" clubId={club.id} onMembershipChanged={() => window.location.reload()} />
-        {!ea && <Link className="community-back" href={`/club?id=${encodeURIComponent(club.id)}`}>Estatísticas, elenco EA e histórico atualizado <ArrowRight /></Link>}
         <header><div><small>ELENCO NA PLATAFORMA</small><h2>{club.members.length} {club.members.length === 1 ? "membro" : "membros"} cadastrados</h2></div><span>{club.platform === "common-gen4" ? "PS4 / Xbox One" : "PS5 / Xbox Series / PC"}</span></header>
         {club.members.length ? <div>{club.members.map((member) => <Link href={`/perfil?id=${encodeURIComponent(member.id)}`} key={member.id}>
           {member.avatarUrl ? <img src={member.avatarUrl} alt="" /> : <b>{member.name.slice(0, 1).toUpperCase()}</b>}

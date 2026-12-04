@@ -1,6 +1,7 @@
 import { apiError, type FunctionContext } from "../../../_lib/billing";
 import { requestEaClubRefresh } from "../../../_lib/ea";
 import { findClubByPublicRouteId, publicRouteId, supabaseRest } from "../../../_lib/supabase";
+import { EA_CURRENT_GAME_SINCE, isCurrentGameSync } from "../../../_lib/ea-season";
 
 type ClubContext = FunctionContext & { params: { id: string } };
 
@@ -114,7 +115,7 @@ export const onRequestGet = async (context: ClubContext) => {
       ),
       supabaseRest<EaSquadRow[]>(
         env,
-        `players?club_id=eq.${encodeURIComponent(club.id)}&select=${EA_SQUAD_COLUMNS}&order=games_played.desc.nullslast&limit=60`,
+        `players?club_id=eq.${encodeURIComponent(club.id)}&select=${EA_SQUAD_COLUMNS}&last_synced_at=gte.${encodeURIComponent(EA_CURRENT_GAME_SINCE)}&order=games_played.desc.nullslast&limit=60`,
       ),
     ]);
 
@@ -153,7 +154,8 @@ export const onRequestGet = async (context: ClubContext) => {
         members,
         // Bloco EA no mesmo payload da pagina do clube da comunidade: os
         // numeros oficiais deixam de morar numa tela separada.
-        ea: stats.last_synced_at
+        // Retrato coletado antes do EA FC 27 e do jogo anterior: nao aparece.
+        ea: isCurrentGameSync(stats.last_synced_at)
           ? {
               clubId: club.ea_club_id,
               sourceUrl: club.ea_url,

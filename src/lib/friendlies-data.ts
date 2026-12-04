@@ -1,7 +1,4 @@
-import clubData from "@/data/club.json";
-import { catalogClubs } from "@/data/catalog";
-import { publicClubs, publicPlayers } from "@/lib/public-data";
-import type { ClubDataset } from "@/types/domain";
+import type { CommunityClubCard } from "@/lib/community-service";
 
 export interface CommunityMatchClub {
   id: string;
@@ -16,34 +13,16 @@ export interface CommunityMatchClub {
   roster: Array<{ name: string; position: string }>;
 }
 
+// A lista estatica de clubes (retrato do EA FC 26) saiu do site em 04/12/2026.
+// Os amistosos passam a usar so os clubes cadastrados na comunidade, carregados
+// no navegador por `communityClubToMatchClub`.
 export function getCommunityMatchClubs(): CommunityMatchClub[] {
-  const local = clubData as ClubDataset;
-  const localOverview = local.club.overview;
-  const localMatches = localOverview?.totalMatches ?? null;
-  const localClub: CommunityMatchClub = {
-    id: local.club.id,
-    name: local.club.name,
-    platform: local.club.platform,
-    crestUrl: local.club.crestUrl ?? "/icon.svg",
-    skillRating: localOverview?.skillRating ?? null,
-    winRate: localMatches ? Math.round((localOverview?.wins ?? 0) / localMatches * 1000) / 10 : null,
-    matches: localMatches,
-    goals: localOverview?.goalsFor ?? null,
-    roster: local.players.map((player) => ({ name: player.name, position: player.position ?? "—" })),
-  };
+  return [];
+}
 
-  const indexed = publicClubs.map((club) => ({
-    id: club.id,
-    rawClubId: club.rawClubId,
-    name: club.name,
-    platform: club.platform,
-    crestUrl: club.crestUrl,
-    skillRating: club.skillRating,
-    winRate: club.winRate,
-    matches: club.matches,
-    goals: club.goals,
-    roster: publicPlayers.filter((player) => player.clubId === club.id).map((player) => ({ name: player.name, position: player.position })),
-  }));
-  const extras = catalogClubs.map((club) => ({ id: club.id, name: club.name, platform: club.platform, crestUrl: club.crestUrl, skillRating: club.skillRating ?? null, winRate: null, matches: null, goals: null, roster: [] }));
-  return [localClub, ...indexed, ...extras].filter((club, index, all) => all.findIndex((item) => item.id === club.id) === index);
+export function communityClubToMatchClub(club: CommunityClubCard): CommunityMatchClub {
+  const separator = club.id.lastIndexOf("-");
+  const platform = separator > 0 ? club.id.slice(0, separator) : "common-gen5";
+  const rawClubId = separator > 0 ? club.id.slice(separator + 1) : club.id;
+  return { id: club.id, rawClubId, name: club.name, platform, crestUrl: "/icon.svg", skillRating: null, winRate: null, matches: null, goals: null, roster: [] };
 }

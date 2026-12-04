@@ -3,13 +3,16 @@ import { ensureProfile, findClubById, findClubByPublicRouteId, publicRouteId, su
 import { countries, locales } from "../../../src/lib/i18n";
 import { nicknamePattern, normalizeNickname, normalizePhone, validPhone, playerDevices, playerPositions } from "../../../src/lib/player-identity";
 import { BLOCKED_TEXT_MESSAGE, hasBlockedTerm } from "../../_lib/moderation";
+import { isCurrentGameSync } from "../../_lib/ea-season";
 
 interface ClaimRow { id: string; status: string; club_id: string; created_at: string }
 
 async function profilePayload(env: BillingEnv, profile: SupabaseProfile) {
   const contact = (await supabaseRest<Array<{ phone: string | null }>>(env, `profile_private_contacts?profile_id=eq.${encodeURIComponent(profile.id)}&select=phone&limit=1`))[0];
   const club = profile.club_id ? await findClubById(env, profile.club_id) : null;
-  const player = profile.player_id ? (await supabaseRest<Array<{ gamertag: string; games_played: number; goals: number; assists: number; tackles_made: number }>>(env, `players?id=eq.${encodeURIComponent(profile.player_id)}&select=gamertag,games_played,goals,assists,tackles_made&limit=1`))[0] : null;
+  const rawPlayer = profile.player_id ? (await supabaseRest<Array<{ gamertag: string; games_played: number | null; goals: number | null; assists: number | null; tackles_made: number | null; last_synced_at: string | null }>>(env, `players?id=eq.${encodeURIComponent(profile.player_id)}&select=gamertag,games_played,goals,assists,tackles_made,last_synced_at&limit=1`))[0] : null;
+  // Estatistica coletada antes do EA FC 27 e do jogo anterior: vai vazia.
+  const player = rawPlayer && !isCurrentGameSync(rawPlayer.last_synced_at) ? { ...rawPlayer, games_played: null, goals: null, assists: null, tackles_made: null } : rawPlayer;
   const claims = await supabaseRest<ClaimRow[]>(env, `club_claims?profile_id=eq.${encodeURIComponent(profile.id)}&order=created_at.desc&limit=1`);
   const pending = claims[0]?.status === "pending_review" ? await findClubById(env, claims[0].club_id) : null;
   return {

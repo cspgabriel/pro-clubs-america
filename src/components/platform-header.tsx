@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, BriefcaseBusiness, Search, Swords, UserPlus } from "lucide-react";
+import { BriefcaseBusiness, Search, Swords, UserPlus, Users } from "lucide-react";
 import { AuthStatus } from "./auth-status";
 import { BrandLogo } from "./brand-logo";
 import { MobileMenuButton } from "./mobile-sidebar";
@@ -13,7 +13,7 @@ export function PlatformHeader() {
       </Link>
       <nav>
         <Link href="/buscar"><Search size={16} /> Buscar</Link>
-        <Link href="/rankings/jogadores/artilharia"><BarChart3 size={16} /> Rankings</Link>
+        <Link href="/clubes"><Users size={16} /> Comunidade</Link>
         <Link href="/mercado"><BriefcaseBusiness size={16} /> Mercado</Link>
         <Link href="/partidas"><Swords size={16} /> Partidas</Link>
         <Link href="/cadastro"><UserPlus size={16} /> Cadastrar time</Link>

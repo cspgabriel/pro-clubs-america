@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3, BriefcaseBusiness, Crosshair, Crown, Download, ExternalLink, Globe2, Goal, Handshake, Home, Percent, Search, Shield, ShieldCheck, ShoppingBag, Swords, Trophy, UserPlus, UserRound, Users } from "lucide-react";
+import { BriefcaseBusiness, Crosshair, Crown, Download, ExternalLink, Globe2, Handshake, Home, Percent, Search, Shield, ShoppingBag, Swords, Trophy, UserPlus, UserRound } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { BrandLogo } from "./brand-logo";
 
@@ -10,13 +10,9 @@ export const navigationGroups = [
     { href: "/inicio", label: "Início", icon: Home, tone: "gold" },
     { href: "/buscar", label: "Buscar", icon: Search, tone: "cyan" },
     { href: "/clubes", label: "Comunidade", icon: Shield, tone: "blue" },
-    { href: "/jogadores", label: "Jogadores", icon: Users, tone: "violet" },
   ] },
   { label: "COMPETIÇÃO", items: [
     { href: "/campeonatos", label: "Campeonatos", icon: Trophy, tone: "gold" },
-    { href: "/rankings/jogadores/artilharia", label: "Ranking jogadores", icon: Goal, tone: "rose" },
-    { href: "/rankings/clubes/artilharia", label: "Ranking clubes", icon: BarChart3, tone: "green" },
-    { href: "/rankings/times", label: "Ranking de times", icon: ShieldCheck, tone: "gold" },
     { href: "/partidas", label: "Partidas", icon: Swords, tone: "orange" },
     { href: "/partidas/amistosos", label: "Amistosos", icon: Handshake, tone: "cyan" },
   ] },
