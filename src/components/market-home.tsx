@@ -72,7 +72,7 @@ export function MarketHome({ players, availableClubs }: { players: HomePlayer[];
         <label className="global-search home-search">
           <Search size={20} />
           <input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); openFirstResult(); } }} placeholder="Buscar clube, jogador ou ID" />
-          <span>FC 26</span>
+          <span>Clubs</span>
           {term && <div className="home-search-results">{matchingClubs.map((club) => <Link href={`/club/${club.id}`} key={`club-${club.id}`}><Image src={club.crestUrl} alt="" width={34} height={34} unoptimized /><span><strong>{club.name}</strong><small>Clube · Rank #{club.rank || "—"} · SR {club.skillRating || "—"}</small></span><ArrowRight /></Link>)}{matchingPlayers.map((player) => <Link href={`/jogador/${encodeURIComponent(player.id)}`} key={`player-${player.id}`}><span className="search-player-mark">{player.name.slice(0, 1)}</span><span><strong>{player.name}</strong><small>Jogador · {player.clubName} · {player.position}</small></span><ArrowRight /></Link>)}{!matchingClubs.length && !matchingPlayers.length && <Link href={`/clubes?termo=${encodeURIComponent(query.trim())}`}><Search /><span><strong>Procurar no diretório de clubes</strong><small>Buscar por nome ou ID oficial</small></span><ArrowRight /></Link>}</div>}
         </label>
         <div className="quick-links">

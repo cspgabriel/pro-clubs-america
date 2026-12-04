@@ -4,9 +4,9 @@ import { ensureProfile, findClubById, supabaseRest } from "../../_lib/supabase";
 interface MarketRow {
   id: string; creator_id: string; listing_type: "club_seeking_player" | "player_seeking_club"; title: string | null; owner_name: string | null; position_needed: string; min_ovr: number | null; platform: string | null; availability: string | null; contact: string | null; created_at: string;
 }
-interface ApplicationRow { listing_id: string; applicant_profile_id: string; }
+interface ApplicationRow { listing_id: string; applicant_profile_id: string; status: "pending" | "accepted" | "rejected"; }
 
-const payload = (row: MarketRow, viewerProfileId?: string, applications: ApplicationRow[] = []) => ({ id: row.id, type: row.listing_type === "club_seeking_player" ? "club_vacancy" : "player_search", title: row.title || "Oportunidade", owner: row.owner_name || "Comunidade", position: row.position_needed, minimumOvr: row.min_ovr || undefined, platform: row.platform || "common-gen5", availability: row.availability || "A combinar", contact: row.contact || "", authorUid: row.creator_id, plan: "free", createdAt: row.created_at, isOwner: viewerProfileId === row.creator_id, hasApplied: applications.some((application) => application.listing_id === row.id && application.applicant_profile_id === viewerProfileId), applicationCount: applications.filter((application) => application.listing_id === row.id).length });
+const payload = (row: MarketRow, viewerProfileId?: string, applicationCount = 0, applicationStatus?: ApplicationRow["status"]) => ({ id: row.id, type: row.listing_type === "club_seeking_player" ? "club_vacancy" : "player_search", title: row.title || "Oportunidade", owner: row.owner_name || "Comunidade", position: row.position_needed, minimumOvr: row.min_ovr || undefined, platform: row.platform || "common-gen5", availability: row.availability || "A combinar", contact: row.contact || "", authorUid: row.creator_id, plan: "free", createdAt: row.created_at, isOwner: viewerProfileId === row.creator_id, hasApplied: Boolean(applicationStatus), applicationStatus, applicationCount });
 
 export const onRequestGet = async ({ request, env }: FunctionContext) => {
   try {
@@ -16,8 +16,15 @@ export const onRequestGet = async ({ request, env }: FunctionContext) => {
       viewerProfileId = (await ensureProfile(env, identity, identity.name)).id;
     }
     const rows = await supabaseRest<MarketRow[]>(env, "market_listings?is_active=eq.true&order=created_at.desc&limit=100");
-    const applications = rows.length ? await supabaseRest<ApplicationRow[]>(env, `market_applications?select=listing_id,applicant_profile_id&listing_id=in.(${rows.map((row) => row.id).join(",")})`) : [];
-    return Response.json(rows.map((row) => payload(row, viewerProfileId, applications)), { headers: { "cache-control": "no-store" } });
+    const listingFilter = `listing_id=in.(${rows.map((row) => row.id).join(",")})`;
+    const [applications, ownApplications] = rows.length ? await Promise.all([
+      supabaseRest<Pick<ApplicationRow, "listing_id">[]>(env, `market_applications?select=listing_id&${listingFilter}`),
+      viewerProfileId
+        ? supabaseRest<ApplicationRow[]>(env, `market_applications?select=listing_id,status&${listingFilter}&applicant_profile_id=eq.${encodeURIComponent(viewerProfileId)}`)
+        : [],
+    ]) : [[], []];
+    const statuses = new Map(ownApplications.map((application) => [application.listing_id, application.status]));
+    return Response.json(rows.map((row) => payload(row, viewerProfileId, applications.filter((application) => application.listing_id === row.id).length, statuses.get(row.id))), { headers: { "cache-control": "no-store" } });
   } catch { return apiError("Não foi possível carregar o mercado.", 500); }
 };
 

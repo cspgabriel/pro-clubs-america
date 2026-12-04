@@ -91,9 +91,11 @@ export interface TransferPostRecord {
   createdAt: string;
   isOwner?: boolean;
   hasApplied?: boolean;
+  applicationStatus?: MarketApplicationStatus;
   applicationCount?: number;
 }
-export interface MarketApplicationRecord { id: string; profileId: string; playerId?: string; name: string; email: string; role: string; clubName?: string; message?: string; contact?: string; status: string; createdAt: string; }
+export type MarketApplicationStatus = "pending" | "accepted" | "rejected";
+export interface MarketApplicationRecord { id: string; profileId: string; playerId?: string; name: string; email: string; role: string; clubName?: string; message?: string; contact?: string; status: MarketApplicationStatus; createdAt: string; }
 
 export interface LobbyMessageRecord { id: string; authorUid: string; author: string; text: string; createdAt: string; }
 type WatchError = (error: Error) => void;
@@ -334,11 +336,15 @@ export function watchTransferPosts(callback: (items: TransferPostRecord[]) => vo
 }
 
 export function applyToTransferPost(id: string) {
-  return api<{ id: string; status: string }>(`/api/community/market/${encodeURIComponent(id)}/applications`, { method: "POST", body: "{}" }, true);
+  return api<{ id: string; status: MarketApplicationStatus }>(`/api/community/market/${encodeURIComponent(id)}/applications`, { method: "POST", body: "{}" }, true);
 }
 
 export function getTransferApplications(id: string) {
   return api<MarketApplicationRecord[]>(`/api/community/market/${encodeURIComponent(id)}/applications`, {}, true);
+}
+
+export function respondToTransferApplication(id: string, applicationId: string, status: Exclude<MarketApplicationStatus, "pending">) {
+  return api<Pick<MarketApplicationRecord, "id" | "status">>(`/api/community/market/${encodeURIComponent(id)}/applications`, { method: "PATCH", body: JSON.stringify({ applicationId, status }) }, true);
 }
 
 export function sendLobbyMessage(matchId: string, text: string) {

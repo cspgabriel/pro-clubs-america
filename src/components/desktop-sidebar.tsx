@@ -38,7 +38,7 @@ export function DesktopSidebar() {
   return <aside className="desktop-sidebar" aria-label="Menu completo">
     <Link className="sidebar-logo" href="/inicio" aria-label="Pro Clubs America"><BrandLogo size={58} /><span>PRO CLUBS AMERICA</span></Link>
     <nav>{navigationGroups.map((group) => <section key={group.label}><small>{group.label}</small>{group.items.map((item) => { const Icon = item.icon; const path = item.href.split("#")[0]; const active = !item.href.includes("#") && pathname === path; return <Link className={`${active ? "active " : ""}nav-tone-${item.tone}`} href={item.href} key={item.label}><Icon /><span>{item.label}</span></Link>; })}</section>)}</nav>
-    <a className="sidebar-buy" href="https://www.ea.com/pt-br/games/ea-sports-fc/fc-26/buy" target="_blank" rel="noreferrer"><ShoppingBag /><span>Comprar EA FC 26</span><ExternalLink /></a>
-    <div className="sidebar-season"><Percent /><span>EAFC 26<strong>common-gen5</strong></span></div>
+    <a className="sidebar-buy" href="https://www.ea.com/pt-br/games/ea-sports-fc/fc-27" target="_blank" rel="noreferrer"><ShoppingBag /><span>Ver EA FC 27</span><ExternalLink /></a>
+    <div className="sidebar-season"><Percent /><span>Clubs<strong>common-gen5</strong></span></div>
   </aside>;
 }

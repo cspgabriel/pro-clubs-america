@@ -21,7 +21,7 @@ export function PublicLanding({ clubs, players, clubCount, playerCount }: { club
       <div className="landing-hero-copy">
         <span><Sparkles /> A CASA DO PRO CLUBS NA AMÉRICA DO SUL</span>
         <h1>Seu clube merece<br />uma história maior.</h1>
-        <p>Encontre adversários, compare estatísticas e coloque seu time no mapa da maior comunidade independente de Pro Clubs da América.</p>
+        <p>Encontre adversários, compare estatísticas e divulgue seu time na comunidade independente Pro Clubs America.</p>
         <div className="landing-hero-actions"><Link href="/criar-conta">Entrar para a comunidade <ArrowRight /></Link><Link href="/clubes">Explorar clubes</Link></div>
         <small><CheckCircle2 /> Conta gratuita · dados públicos da EA · sem placar manual</small>
       </div>
@@ -31,7 +31,7 @@ export function PublicLanding({ clubs, players, clubCount, playerCount }: { club
       <article><strong>{clubCount.toLocaleString("pt-BR")}</strong><span>clubes indexados</span></article>
       <article><strong>{playerCount.toLocaleString("pt-BR")}</strong><span>jogadores na base</span></article>
       <article><strong>12</strong><span>países sul-americanos</span></article>
-      <article><strong>EAFC 26</strong><span>common-gen5 e gen4</span></article>
+      <article><strong>Clubs</strong><span>common-gen5 e gen4</span></article>
     </section>
 
     <section className="landing-section landing-resources" id="recursos">
@@ -40,7 +40,7 @@ export function PublicLanding({ clubs, players, clubCount, playerCount }: { club
         <Link href="/partidas/amistosos"><Swords /><small>01 · MATCHMAKING</small><h3>Marque amistosos</h3><p>Convide um clube específico ou publique um desafio aberto para a comunidade.</p><b>Buscar adversário <ArrowRight /></b></Link>
         <Link href="/rankings/jogadores/artilharia"><Trophy /><small>02 · PERFORMANCE</small><h3>Compare rankings</h3><p>Artilharia, assistências, desarmes e aproveitamento em páginas dedicadas.</p><b>Ver líderes <ArrowRight /></b></Link>
         <Link href="/mercado"><Users /><small>03 · ELENCO</small><h3>Reforce seu time</h3><p>Publique vagas ou mostre sua disponibilidade no mercado de jogadores.</p><b>Abrir mercado <ArrowRight /></b></Link>
-        <Link href="/cadastro"><Shield /><small>04 · IDENTIDADE</small><h3>Cadastre seu clube</h3><p>Vincule o perfil público da EA e apareça na comunidade em até 24 horas.</p><b>Cadastrar clube <ArrowRight /></b></Link>
+        <Link href="/cadastro"><Shield /><small>04 · IDENTIDADE</small><h3>Cadastre seu clube</h3><p>Vincule a página pública do seu time e acompanhe a inclusão no diretório.</p><b>Cadastrar clube <ArrowRight /></b></Link>
       </div>
     </section>
 
@@ -52,7 +52,7 @@ export function PublicLanding({ clubs, players, clubCount, playerCount }: { club
 
     <section className="landing-section landing-how" id="como-funciona">
       <header><span>COMECE SEM COMPLICAÇÃO</span><h2>Do cadastro ao primeiro desafio.</h2></header>
-      <div><article><b>01</b><UserPlus /><h3>Crie sua conta</h3><p>Entre com Google ou e-mail e escolha sua comunidade.</p></article><article><b>02</b><Shield /><h3>Vincule seu clube</h3><p>Informe obrigatoriamente a URL pública do time na EA Clubs.</p></article><article><b>03</b><Swords /><h3>Entre em campo</h3><p>Marque confrontos e acompanhe a publicação oficial do resultado.</p></article></div>
+      <div><article><b>01</b><UserPlus /><h3>Crie sua conta</h3><p>Entre com Google ou e-mail e escolha sua comunidade.</p></article><article><b>02</b><Shield /><h3>Vincule seu clube</h3><p>Se já tem time, informe a URL pública dele. Se está sem clube, abra o mercado para encontrar vagas.</p></article><article><b>03</b><Swords /><h3>Entre em campo</h3><p>Encontre um adversário para um amistoso ou confira as inscrições dos campeonatos.</p></article></div>
     </section>
 
     <section className="landing-section landing-pricing" id="planos">
